@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Maison Verde — Digital Menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<style>
+  :root{
+    --bg: #f5f1ea;            /* warm off-white */
+    --bg-2: #ece6db;          /* light beige */
+    --card: rgba(255,255,255,0.55);
+    --card-solid: #ffffff;
+    --ink: #2a2f2a;           /* deep ink */
+    --ink-soft: #5b6157;
+    --muted: #8a9085;
+    --line: rgba(60, 70, 60, 0.08);
+    --sage: #8aa687;          /* soft sage */
+    --sage-deep: #5f7d5e;
+    --accent: #b9c7a8;
+    --shadow: 0 10px 30px rgba(60, 70, 60, 0.08), 0 2px 6px rgba(60,70,60,0.04);
+    --shadow-hover: 0 20px 50px rgba(60, 70, 60, 0.14), 0 4px 12px rgba(60,70,60,0.06);
+    --radius: 22px;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  /* Soft background blobs */
+  body::before, body::after{
+    content:"";
+    position:fixed;
+    border-radius:50%;
+    filter: blur(90px);
+    opacity:.55;
+    z-index:-1;
+    pointer-events:none;
+  }
+  body::before{
+    width:480px;height:480px;
+    background: radial-gradient(circle, #cfdcc1, transparent 70%);
+    top:-160px; left:-120px;
+  }
+  body::after{
+    width:520px;height:520px;
+    background: radial-gradient(circle, #e8d9bf, transparent 70%);
+    bottom:-200px; right:-160px;
+  }
+
+  h1,h2,h3,.serif{ font-family:'Cormorant Garamond', serif; font-weight:600; letter-spacing:.3px;}
+
+  /* ===== NAV ===== */
+  .nav{
+    position:sticky; top:0; z-index:50;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    background: rgba(245,241,234,0.7);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    max-width:1240px; margin:0 auto;
+    padding:18px 28px;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:20px;
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand-mark{
+    width:38px; height:38px; border-radius:50%;
+    background: linear-gradient(135deg, var(--sage), var(--sage-deep));
+    display:grid; place-items:center; color:#fff;
+  }
+  .brand h1{font-size:22px; line-height:1; color:var(--ink);}
+  .brand small{display:block; font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--muted); margin-top:2px;}
+  .nav-actions{display:flex; align-items:center; gap:10px;}
+  .icon-btn{
+    width:42px; height:42px; border-radius:50%;
+    border:1px solid var(--line);
+    background: rgba(255,255,255,0.6);
+    display:grid; place-items:center;
+    cursor:pointer; transition:.25s ease;
+    color:var(--ink-soft); position:relative;
+  }
+  .icon-btn:hover{background:#fff; color:var(--sage-deep); transform:translateY(-2px);}
+  .cart-badge{
+    position:absolute; top:-4px; right:-4px;
+    background:var(--sage-deep); color:#fff;
+    font-size:10px; font-weight:600;
+    min-width:18px; height:18px; padding:0 5px;
+    border-radius:9px; display:grid; place-items:center;
+    border:2px solid var(--bg);
+  }
+
+  /* ===== HERO ===== */
+  .hero{
+    max-width:1240px; margin:0 auto;
+    padding:60px 28px 30px;
+    text-align:center;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:11px; letter-spacing:4px; text-transform:uppercase;
+    color:var(--sage-deep); margin-bottom:18px;
+  }
+  .eyebrow::before, .eyebrow::after{
+    content:""; width:32px; height:1px; background:var(--sage);
+  }
+  .hero h2{
+    font-size: clamp(38px, 6vw, 68px);
+    line-height:1.05;
+    color:var(--ink);
+    margin-bottom:18px;
+  }
+  .hero h2 em{ color:var(--sage-deep); font-style:italic; font-weight:500;}
+  .hero p{
+    max-width:560px; margin:0 auto;
+    color:var(--ink-soft); font-size:16px;
+  }
+
+  /* ===== SEARCH + TABS ===== */
+  .controls{
+    max-width:1240px; margin:0 auto;
+    padding: 30px 28px 10px;
+    display:flex; flex-direction:column; gap:22px; align-items:center;
+  }
+  .search{
+    width:100%; max-width:480px;
+    background: var(--card);
+    backdrop-filter: blur(10px);
+    border:1px solid var(--line);
+    border-radius: 100px;
+    padding: 6px 6px 6px 20px;
+    display:flex; align-items:center; gap:12px;
+    box-shadow: var(--shadow);
+    transition:.25s ease;
+  }
+  .search:focus-within{ border-color: var(--sage); box-shadow: 0 0 0 4px rgba(138,166,135,.15), var(--shadow);}
+  .search input{
+    flex:1; border:none; outline:none; background:transparent;
+    font-family:inherit; font-size:15px; color:var(--ink);
+    padding:10px 0;
+  }
+  .search input::placeholder{color:var(--muted);}
+  .search-btn{
+    background: var(--sage-deep); color:#fff;
+    border:none; border-radius:100px;
+    padding:10px 18px;
+    font-family:inherit; font-size:13px; font-weight:500;
+    cursor:pointer; display:flex; align-items:center; gap:6px;
+    transition:.25s ease;
+  }
+  .search-btn:hover{background:#4d6a4c;}
+
+  .tabs{
+    display:flex; flex-wrap:wrap; justify-content:center; gap:10px;
+    width:100%;
+  }
+  .tab{
+    padding:11px 20px;
+    background: var(--card);
+    backdrop-filter: blur(10px);
+    border:1px solid var(--line);
+    border-radius: 100px;
+    color: var(--ink-soft);
+    font-family:inherit; font-size:13px; font-weight:500;
+    cursor:pointer; transition: all .3s ease;
+    display:inline-flex; align-items:center; gap:8px;
+    letter-spacing:.3px;
+  }
+  .tab:hover{ color:var(--ink); transform:translateY(-2px); box-shadow:var(--shadow);}
+  .tab.active{
+    background: var(--ink); color:#fff; border-color:var(--ink);
+    box-shadow: 0 8px 20px rgba(42,47,42,.25);
+  }
+  .tab .count{
+    background: rgba(255,255,255,0.15);
+    padding:2px 8px; border-radius:20px; font-size:11px;
+  }
+  .tab:not(.active) .count{ background: rgba(60,70,60,0.06); color:var(--muted);}
+
+  /* ===== MENU GRID ===== */
+  .menu{
+    max-width:1240px; margin:0 auto;
+    padding: 40px 28px 80px;
+  }
+  .section-title{
+    display:flex; align-items:baseline; gap:14px;
+    margin: 24px 0 22px;
+  }
+  .section-title h3{
+    font-size:32px; color:var(--ink);
+  }
+  .section-title .line{
+    flex:1; height:1px;
+    background: linear-gradient(to right, var(--line), transparent);
+  }
+  .section-title .num{
+    font-size:12px; color:var(--muted); letter-spacing:2px;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap:26px;
+  }
+
+  /* ===== CARD ===== */
+  .card{
+    background: var(--card);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border:1px solid rgba(255,255,255,0.6);
+    border-radius: var(--radius);
+    overflow:hidden;
+    box-shadow: var(--shadow);
+    transition: transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s ease;
+    display:flex; flex-direction:column;
+    position:relative;
+  }
+  .card:hover{
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-hover);
+  }
+  .card-img{
+    aspect-ratio: 4 / 3;
+    overflow:hidden;
+    position:relative;
+    background: var(--bg-2);
+  }
+  .card-img img{
+    width:100%; height:100%; object-fit:cover;
+    transition: transform .8s cubic-bezier(.2,.8,.2,1);
+    display:block;
+  }
+  .card:hover .card-img img{ transform: scale(1.07); }
+  .badge{
+    position:absolute; top:14px; left:14px;
+    padding:5px 12px; font-size:11px; font-weight:600;
+    border-radius:100px; letter-spacing:.5px;
+    backdrop-filter: blur(8px);
+    background: rgba(255,255,255,0.85);
+    color:var(--sage-deep);
+    border:1px solid rgba(255,255,255,0.6);
+  }
+  .badge.popular{ color:#a8633a; }
+  .badge.chef{ color:#7a5fa3; }
+  .fav{
+    position:absolute; top:12px; right:12px;
+    width:36px; height:36px; border-radius:50%;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(8px);
+    border:none; cursor:pointer;
+    display:grid; place-items:center;
+    color: var(--ink-soft);
+    transition:.25s ease;
+  }
+  .fav:hover, .fav.active{ color:#c97070; transform:scale(1.08);}
+
+  .card-body{
+    padding: 20px 22px 22px;
+    display:flex; flex-direction:column; gap:8px;
+    flex:1;
+  }
+  .card-head{
+    display:flex; justify-content:space-between; align-items:flex-start; gap:14px;
+  }
+  .card h4{
+    font-family:'Cormorant Garamond', serif;
+    font-size:23px; font-weight:600;
+    color:var(--ink); line-height:1.2;
+  }
+  .price{
+    font-family:'Cormorant Garamond', serif;
+    font-size:22px; font-weight:600; color:var(--sage-deep);
+    white-space:nowrap;
+  }
+  .desc{
+    color:var(--ink-soft); font-size:13.5px; line-height:1.55;
+    margin-top:2px;
+  }
+  .card-foot{
+    margin-top:auto; padding-top:16px;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+  }
+  .meta{
+    display:flex; align-items:center; gap:10px;
+    color:var(--muted); font-size:12px;
+  }
+  .meta span{display:inline-flex; align-items:center; gap:4px;}
+  .add-btn{
+    background: var(--ink); color:#fff;
+    border:none; border-radius:100px;
+    padding:10px 16px;
+    font-family:inherit; font-size:12.5px; font-weight:500;
+    cursor:pointer; display:inline-flex; align-items:center; gap:6px;
+    transition:.25s ease;
+    letter-spacing:.3px;
+  }
+  .add-btn:hover{ background:var(--sage-deep); transform:translateY(-2px);}
+  .add-btn svg{transition:.25s ease;}
+  .add-btn:hover svg{transform: rotate(90deg);}
+
+  /* Empty */
+  .empty{
+    text-align:center; padding:80px 20px; color:var(--muted);
+  }
+  .empty h3{font-family:'Cormorant Garamond', serif; font-size:28px; color:var(--ink-soft); margin-bottom:8px;}
+
+  /* Transitions */
+  .fade-enter-active, .fade-leave-active{
+    transition: all .45s cubic-bezier(.2,.8,.2,1);
+  }
+  .fade-enter-from{ opacity:0; transform: translateY(20px) scale(.98); }
+  .fade-leave-to{ opacity:0; transform: translateY(-10px) scale(.98); position:absolute;}
+  .fade-move{ transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+
+  /* Toast */
+  .toast{
+    position:fixed; bottom:30px; left:50%; transform:translateX(-50%);
+    background: var(--ink); color:#fff;
+    padding:14px 22px; border-radius:100px;
+    font-size:13px; font-weight:500;
+    box-shadow: var(--shadow-hover);
+    z-index:100;
+    display:flex; align-items:center; gap:10px;
+  }
+  .toast-enter-active, .toast-leave-active{ transition: all .35s ease;}
+  .toast-enter-from, .toast-leave-to{ opacity:0; transform: translate(-50%, 20px);}
+
+  /* Footer */
+  footer{
+    text-align:center; padding:40px 20px 30px;
+    color:var(--muted); font-size:12.5px;
+    border-top:1px solid var(--line);
+  }
+  footer .serif{font-size:18px; color:var(--ink-soft); display:block; margin-bottom:6px;}
+
+  @media (max-width: 640px){
+    .nav-inner{padding:14px 18px;}
+    .brand h1{font-size:18px;}
+    .hero{padding:40px 20px 20px;}
+    .controls{padding:20px;}
+    .menu{padding:30px 18px 60px;}
+    .grid{grid-template-columns: 1fr; gap:20px;}
+    .tab{padding:9px 14px; font-size:12px;}
+    .section-title h3{font-size:26px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8 6 8 12 12 16c4-4 4-10 0-14z"/><path d="M12 16v6"/></svg>
+        </div>
+        <div>
+          <h1>Maison Verde</h1>
+          <small>Fine Dining</small>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <button class="icon-btn" aria-label="Reservations">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        </button>
+        <button class="icon-btn" aria-label="Cart">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span v-if="cartCount" class="cart-badge">{{ cartCount }}</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="eyebrow">Seasonal Menu · Spring 2026</div>
+    <h2>A Taste of <em>Calm</em><br/>Crafted with Care</h2>
+    <p>Discover seasonal dishes prepared with locally sourced ingredients. Every plate tells a story of slow craftsmanship and quiet elegance.</p>
+  </header>
+
+  <!-- CONTROLS -->
+  <section class="controls">
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8a9085" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" v-model="search" placeholder="Search dishes, drinks, ingredients..." />
+      <button class="search-btn" @click="search=''" v-if="search">Clear</button>
+    </div>
+
+    <div class="tabs">
+      <button
+        v-for="cat in categories"
+        :key="cat.id"
+        class="tab"
+        :class="{active: activeCategory === cat.id}"
+        @click="activeCategory = cat.id"
+      >
+        <span v-html="cat.icon"></span>
+        {{ cat.name }}
+        <span class="count">{{ countFor(cat.id) }}</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <main class="menu">
+    <template v-if="filteredItems.length">
+      <div v-for="group in groupedItems" :key="group.id">
+        <div class="section-title">
+          <h3>{{ group.name }}</h3>
+          <div class="line"></div>
+          <div class="num">{{ String(group.items.length).padStart(2,'0') }} ITEMS</div>
+        </div>
+
+        <transition-group name="fade" tag="div" class="grid">
+          <article class="card" v-for="item in group.items" :key="item.id">
+            <div class="card-img">
+              <img :src="item.image" :alt="item.name" loading="lazy" />
+              <span v-if="item.badge" class="badge" :class="item.badgeType">{{ item.badge }}</span>
+              <button class="fav" :class="{active: favs.has(item.id)}" @click="toggleFav(item.id)" aria-label="Favorite">
+                <svg width="16" height="16" viewBox="0 0 24 24" :fill="favs.has(item.id) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="card-head">
+                <h4>{{ item.name }}</h4>
+                <div class="price">${{ item.price.toFixed(2) }}</div>
+              </div>
+              <p class="desc">{{ item.description }}</p>
+              <div class="card-foot">
+                <div class="meta">
+                  <span title="Prep time">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    {{ item.time }}min
+                  </span>
+                  <span title="Rating">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l2.39 7.36H22l-6.18 4.49L18.18 22 12 17.27 5.82 22l2.36-8.15L2 9.36h7.61z"/></svg>
+                    {{ item.rating }}
+                  </span>
+                </div>
+                <button class="add-btn" @click="addToCart(item)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                  Add
+                </button>
+              </div>
+            </div>
+          </article>
+        </transition-group>
+      </div>
+    </template>
+
+    <div v-else class="empty">
+      <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#b6bbb1" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:14px"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <h3>No dishes match your search</h3>
+      <p>Try a different keyword or browse another category.</p>
+    </div>
+  </main>
+
+  <footer>
+    <span class="serif">Maison Verde</span>
+    12 Olive Lane · Open daily 11AM – 11PM · Reservations recommended
+  </footer>
+
+  <transition name="toast">
+    <div class="toast" v-if="toast">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a7c69d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      {{ toast }}
+    </div>
+  </transition>
+</div>
+
+<script>
+const { createApp, ref, computed, onMounted } = Vue;
+
+createApp({
+  setup() {
+    const activeCategory = ref('all');
+    const search = ref('');
+    const cart = ref([]);
+    const favs = ref(new Set());
+    const toast = ref('');
+    let toastTimer = null;
+
+    const categories = [
+      { id:'all',     name:'All',          icon:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/></svg>' },
+      { id:'hot',     name:'Hot Drinks',   icon:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a3 3 0 0 1 0 6h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3M10 2v3M14 2v3"/></svg>' },
+      { id:'cold',    name:'Cold Drinks',  icon:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14l-2 18H7Z"/><path d="M6 8h12"/></svg>' },
+      { id:'main',    name:'Main Dishes',  icon:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>' },
+      { id:'fast',    name:'Fast Food',    icon:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18a0 0 0 0 1 0 0 9 9 0 0 1-18 0Z"/><path d="M5 17h14"/></svg>' },
+      { id:'dessert', name:'Desserts',     icon:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13h12l-1 8H7Z"/><path d="M12 3v3M9 8a3 3 0 0 1 6 0v5H9Z"/></svg>' },
+    ];
+
+    const items = [
+      // HOT DRINKS
+      { id:1, category:'hot', name:'Saffron Latte', description:'Velvety espresso infused with golden saffron threads and steamed oat milk.', price:6.50, time:5, rating:4.8, badge:'Popular', badgeType:'popular',
+        image:'https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=800&q=80'},
+      { id:2, category:'hot', name:'Matcha Ceremony', description:'Stone-ground Uji matcha whisked with frothy almond milk and a hint of vanilla.', price:7.00, time:6, rating:4.9, badge:'New',
+        image:'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&w=800&q=80'},
+      { id:3, category:'hot', name:'Spiced Chai', description:'House blend of cardamom, cinnamon and clove simmered with creamy milk.', price:5.50, time:7, rating:4.7,
+        image:'https://images.unsplash.com/photo-1597318236338-cb1c220cab97?auto=format&fit=crop&w=800&q=80'},
+      { id:4, category:'hot', name:'Single Origin Pour', description:'Hand-poured Ethiopian beans with notes of jasmine, citrus and stone fruit.', price:5.00, time:4, rating:4.6,
+        image:'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=80'},
+
+      // COLD DRINKS
+      { id:5, category:'cold', name:'Cucumber Mint Cooler', description:'Cold-pressed cucumber, fresh mint, lime and a splash of elderflower tonic.', price:6.00, time:3, rating:4.7, badge:'New',
+        image:'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=800&q=80'},
+      { id:6, category:'cold', name:'Iced Vanilla Latte', description:'Slow-steeped cold brew layered over vanilla cream and crushed ice.', price:6.50, time:4, rating:4.8,
+        image:'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=800&q=80'},
+      { id:7, category:'cold', name:'Berry Hibiscus Tea', description:'Tart hibiscus brewed cold with raspberries, blueberries and a touch of honey.', price:5.50, time:3, rating:4.6,
+        image:'https://images.unsplash.com/photo-1556881286-fc6915169721?auto=format&fit=crop&w=800&q=80'},
+      { id:8, category:'cold', name:'Citrus Sunrise', description:'Freshly squeezed orange, grapefruit and pomegranate with a hint of ginger.', price:6.00, time:3, rating:4.5,
+        image:'https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=800&q=80'},
+
+      // MAIN DISHES
+      { id:9, category:'main', name:'Truffle Risotto', description:'Carnaroli rice slow-cooked with parmesan, finished with shaved black truffle.', price:24.00, time:25, rating:4.9, badge:"Chef's", badgeType:'chef',
+        image:'https://images.unsplash.com/photo-1476124369491-e7addf5db371?auto=format&fit=crop&w=800&q=80'},
+      { id:10, category:'main', name:'Herb Crusted Salmon', description:'Atlantic salmon with a lemon-thyme crust over saffron quinoa and greens.', price:26.00, time:20, rating:4.8, badge:'Popular', badgeType:'popular',
+        image:'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=800&q=80'},
+      { id:11, category:'main', name:'Garden Buddha Bowl', description:'Roasted seasonal vegetables, avocado, hummus and tahini-lemon dressing.', price:18.00, time:15, rating:4.7,
+        image:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80'},
+      { id:12, category:'main', name:'Wild Mushroom Pasta', description:'Hand-rolled tagliatelle with porcini, chanterelles and a thyme cream sauce.', price:22.00, time:18, rating:4.8,
+        image:'https://images.unsplash.com/photo-1473093226795-af9932fe5856?auto=format&fit=crop&w=800&q=80'},
+
+      // FAST FOOD
+      { id:13, category:'fast', name:'Wagyu Smash Burger', description:'Smashed wagyu patty, aged cheddar, caramelized onions in a brioche bun.', price:16.50, time:12, rating:4.9, badge:'Popular', badgeType:'popular',
+        image:'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80'},
+      { id:14, category:'fast', name:'Truffle Fries', description:'Hand-cut Yukon golds tossed with truffle oil, parmesan and chives.', price:9.00, time:8, rating:4.7,
+        image:'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=80'},
+      { id:15, category:'fast', name:'Margherita Pizzetta', description:'Wood-fired thin crust with San Marzano tomato, fior di latte and basil.', price:14.00, time:10, rating:4.8,
+        image:'https://images.unsplash.com/photo-1604068549290-dea0e4a305ca?auto=format&fit=crop&w=800&q=80'},
+      { id:16, category:'fast', name:'Crispy Chicken Sando', description:'Buttermilk-brined chicken thigh, slaw, pickles and house aioli.', price:13.50, time:11, rating:4.6, badge:'New',
+        image:'https://images.unsplash.com/photo-1606755962773-d324e0a13086?auto=format&fit=crop&w=800&q=80'},
+
+      // DESSERTS
+      { id:17, category:'dessert', name:'Pistachio Tiramisu', description:'Layers of mascarpone, espresso-soaked ladyfingers and Sicilian pistachio.', price:9.50, time:5, rating:4.9, badge:"Chef's", badgeType:'chef',
+        image:'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=800&q=80'},
+      { id:18, category:'dessert', name:'Lavender Crème Brûlée', description:'Silky vanilla custard infused with lavender, finished with a torched sugar crust.', price:8.50, time:6, rating:4.8,
+        image:'https://images.unsplash.com/photo-1470124182917-cc6e71b22ecc?auto=format&fit=crop&w=800&q=80'},
+      { id:19, category:'dessert', name:'Matcha Cheesecake', description:'Light Japanese-style cheesecake swirled with ceremonial-grade matcha.', price:9.00, time:5, rating:4.7, badge:'New',
+        image:'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=800&q=80'},
+      { id:20, category:'dessert', name:'Dark Chocolate Tart', description:'70% Valrhona ganache in a buttery cocoa shell with sea salt and olive oil.', price:8.50, time:5, rating:4.8,
+        image:'https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=800&q=80'},
+    ];
+
+    const filteredItems = computed(() => {
+      const q = search.value.trim().toLowerCase();
+      return items.filter(i => {
+        const matchCat = activeCategory.value === 'all' || i.category === activeCategory.value;
+        const matchQ = !q || i.name.toLowerCase().includes(q) || i.description.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+    });
+
+    const groupedItems = computed(() => {
+      // when 'all', group by category; otherwise single group
+      if (activeCategory.value === 'all') {
+        return categories
+          .filter(c => c.id !== 'all')
+          .map(c => ({
+            id: c.id, name: c.name,
+            items: filteredItems.value.filter(i => i.category === c.id)
+          }))
+          .filter(g => g.items.length);
+      } else {
+        const c = categories.find(c => c.id === activeCategory.value);
+        return [{ id:c.id, name:c.name, items: filteredItems.value }];
+      }
+    });
+
+    const countFor = (id) => id === 'all' ? items.length : items.filter(i => i.category === id).length;
+
+    const cartCount = computed(() => cart.value.reduce((s,i)=>s+i.qty,0));
+
+    const showToast = (msg) => {
+      toast.value = msg;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.value = '', 2200);
+    };
+
+    const addToCart = (item) => {
+      const existing = cart.value.find(i => i.id === item.id);
+      if (existing) existing.qty++;
+      else cart.value.push({ ...item, qty:1 });
+      showToast(`${item.name} added to cart`);
+    };
+
+    const toggleFav = (id) => {
+      const next = new Set(favs.value);
+      next.has(id) ? next.delete(id) : next.add(id);
+      favs.value = next;
+    };
+
+    return { activeCategory, search, categories, items, filteredItems, groupedItems, countFor, cart, cartCount, addToCart, favs, toggleFav, toast };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>
